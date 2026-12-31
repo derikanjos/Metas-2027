@@ -229,14 +229,16 @@
     const ignoredPathParts = new Set(["adult", "child", "male", "female", "teen", "muscular", "pregnant", "fg", "bg", "background", "foreground", "universal", "solid"]);
     const fallbackVariants = variant
       ? [variant, ...path.split("/").filter(part => part && !ignoredPathParts.has(part) && variant.includes(part)).reverse()]
-      : ["black"];
+      : [];
     const names = [...new Set(fallbackVariants)];
     const urls = [];
     for (const animation of animationCandidatesFor(item)) {
       for (const name of names) urls.push(`${root}spritesheets/${path}${animation}/${name}.png`);
       urls.push(`${root}spritesheets/${path}${animation}.png`);
     }
-    urls.push(`${root}spritesheets/${path}${variant || "black"}.png`);
+    if (names.length) {
+      for (const name of names) urls.push(`${root}spritesheets/${path}${name}.png`);
+    }
     return [...new Set(urls)];
   }
 

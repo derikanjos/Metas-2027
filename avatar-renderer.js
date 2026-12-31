@@ -2,8 +2,8 @@
   "use strict";
 
   const catalog=window.CharacterAssetCatalog;
-  if(!catalog||!catalog.groups)throw new Error("O catálogo de itens do personagem não foi carregado.");
-  const HAIR_COLORS=(catalog.groups.masculine||[]).find(group=>group.key==="hairColor")?.items||[];
+  const catalogGroups=catalog?.groups||{masculine:[],feminine:[]};
+  const HAIR_COLORS=(catalogGroups.masculine||[]).find(group=>group.key==="hairColor")?.items||[];
   const DEFAULT_APPEARANCE = {
     hairstyle:"original",
     hairColor:"original",
@@ -24,7 +24,7 @@
 
   function groupsFor(presentation){
     const key=presentation==="feminine"?"feminine":"masculine";
-    return (catalog.groups[key]||[]).map(group=>({
+    return (catalogGroups[key]||[]).map(group=>({
       ...group,
       options:[
         {id:group.defaultId,label:group.defaultId==="none"?"Sem item":"Padrão",reset:true},
@@ -38,7 +38,7 @@
   const baseSpriteCache=new Map();
   const loadedImages=new Map();
   const colorizedImages=new Map();
-  const assetsReady=loadImage(BODY_SOURCE);
+  const assetsReady=catalog?.groups?loadImage(BODY_SOURCE):Promise.resolve(null);
 
   function loadImage(source){
     if(imagePromises.has(source))return imagePromises.get(source);
@@ -161,10 +161,32 @@
   }
 
   const renderVersions=new WeakMap();
+  function renderFallback(canvas){
+    const context=canvas.getContext("2d");
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.font="120px sans-serif";
+    context.textAlign="center";
+    context.textBaseline="middle";
+    context.fillText("🙂",canvas.width/2,canvas.height/2);
+    canvas.dataset.renderWarning="Catálogo de personagens ausente; restaure os arquivos LPC para habilitar a personalização.";
+    canvas.title=canvas.dataset.renderWarning;
+  }
   function render(canvas,appearance){
     if(!(canvas instanceof HTMLCanvasElement))return;
     if(appearance?.lpcSelections&&window.LPCUniversalRenderer){
-      window.LPCUniversalRenderer.render(canvas,appearance);
+      window.LPCUniversalRenderer.ready.then(()=>{
+        window.LPCUniversalRenderer.render(canvas,appearance);
+      }).catch(error=>{
+        if(!catalog?.groups)renderFallback(canvas);
+        else{
+          canvas.dataset.renderError=error.message;
+          console.error(error);
+        }
+      });
+      return;
+    }
+    if(!catalog?.groups){
+      renderFallback(canvas);
       return;
     }
     if(appearance?.lpcKey && window.LPCAssetStore){ window.LPCAssetStore.render(canvas, appearance); return; }
@@ -220,12 +242,12 @@
       normalized.lpcSelections=saved.lpcSelections;
     }
     const validValues=new Map();
-    [...(catalog.groups.masculine||[]),...(catalog.groups.feminine||[])].forEach(group=>{
+    [...(catalogGroups.masculine||[]),...(catalogGroups.feminine||[])].forEach(group=>{
       if(!validValues.has(group.key))validValues.set(group.key,new Set([group.defaultId]));
       group.items.forEach(item=>validValues.get(group.key).add(item.id));
     });
     validValues.forEach((values,key)=>{
-      const fallback=DEFAULT_APPEARANCE[key]||[...(catalog.groups.masculine||[]),...(catalog.groups.feminine||[])].find(group=>group.key===key).defaultId;
+      const fallback=DEFAULT_APPEARANCE[key]||[...(catalogGroups.masculine||[]),...(catalogGroups.feminine||[])].find(group=>group.key===key).defaultId;
       const value=saved[key]??fallback;
       normalized[key]=values.has(String(value))?String(value):fallback;
     });

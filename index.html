@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#101a35">
   <meta name="description" content="Desafio Master-Prime 2027 — transforme suas metas em missões.">
   <title>Master-Prime 2027</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd447' d='M2 2h28v28H2z'/%3E%3Cpath fill='%2309152c' d='M7 8h4v4h4v4h2v-4h4V8h4v16h-4v-8h-4v4h-2v-4h-4v8H7z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Condensed:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="character.css">
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Ir para o conteúdo</a>
   <div class="pixel-sky" aria-hidden="true"></div>
   <div id="app" class="app-shell">
     <header class="topbar">
@@ -20,12 +23,12 @@
         <span class="brand-mark">MP</span>
         <span><b>MASTER-PRIME</b><small>SEASON 2027</small></span>
       </a>
-      <div class="top-stats">
-        <div class="stat-chip"><span>🏆</span><b id="topCompleted">0/27</b><small>MISSÕES</small></div>
-        <div class="stat-chip"><span>⭐</span><b id="topXp">0</b><small>XP</small></div>
+      <div class="top-stats hidden" id="topStats">
+        <div class="stat-chip"><span aria-hidden="true">🏆</span><b id="topCompleted">0/27</b><small>MISSÕES</small></div>
+        <div class="stat-chip"><span aria-hidden="true">⭐</span><b id="topXp">0</b><small>XP</small></div>
       </div>
-      <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
-      <nav class="main-nav" id="mainNav">
+      <button class="icon-button mobile-menu hidden" id="mobileMenu" type="button" aria-label="Menu principal" aria-controls="mainNav" aria-expanded="false">☰</button>
+      <nav class="main-nav hidden" id="mainNav" aria-label="Navegação principal">
         <button data-nav="home" class="nav-link active">⌂ INÍCIO</button>
         <button data-nav="progress" class="nav-link">▥ MEU PROGRESSO</button>
         <button data-nav="group" class="nav-link">♟ GRUPO</button>
@@ -33,7 +36,7 @@
       </nav>
     </header>
 
-    <main>
+    <main id="mainContent" tabindex="-1">
       <section id="authView" class="auth-layout">
         <div class="hero-copy">
           <div class="eyebrow"><span class="live-dot"></span> SUA VIDA. SUAS MISSÕES. SEU JOGO.</div>
@@ -109,7 +112,7 @@
     <footer class="footer"><span>MASTER-PRIME © 2027</span><span>PLANEJE · CONQUISTE · EVOLUA</span></footer>
   </div>
 
-  <div class="modal-backdrop hidden" id="characterModal" role="dialog" aria-modal="true" aria-labelledby="characterTitle">
+  <dialog class="modal-backdrop" id="characterModal" aria-labelledby="characterTitle">
     <div class="modal pixel-panel character-creator-modal">
       <div class="modal-head"><div><span class="eyebrow">ESTÚDIO DO AVENTUREIRO</span><h2 id="characterTitle">CRIE SEU PERSONAGEM</h2></div><button class="close-button" data-close="characterModal" aria-label="Fechar">×</button></div>
       <form id="characterForm" class="character-creator">
@@ -122,7 +125,7 @@
           <p class="character-form-note">Os itens e as imagens abaixo vêm do catálogo Universal LPC local. Selecione peças de várias categorias e combine-as no mesmo personagem.</p>
           <section class="lpc-local-editor">
             <label>Tipo corporal LPC
-              <select id="lpcBodyType" name="lpcBodyType">
+              <select id="lpcBodyType" name="lpcBodyType" autofocus>
                 <option value="male">Adulto masculino</option>
                 <option value="female">Adulto feminino</option>
                 <option value="teen">Adolescente</option>
@@ -138,7 +141,7 @@
             <button id="lpcPreviewCurrentCharacter" class="button secondary lpc-preview-current" type="button" disabled>VOLTAR AO MEU PERSONAGEM</button>
             <p id="lpcUnlockProgress" class="lpc-unlock-progress" role="status" aria-live="polite"></p>
             <p id="lpcCatalogStatus" class="lpc-catalog-status" role="status">Carregando catálogo local do Universal LPC…</p>
-            <p class="lpc-license-note">Créditos e licenças dos artistas estão em lpc-generator/CREDITS.csv.</p>
+            <p class="lpc-license-note">Consulte os <a href="lpc-generator/CREDITS.csv">créditos e as licenças dos artistas (CSV)</a>.</p>
             <div id="lpcCatalogCategories" class="lpc-catalog-categories"></div>
             <input type="hidden" name="lpcSelections" value="">
             <input type="hidden" name="presentation" value="masculine">
@@ -159,15 +162,16 @@
         </div>
       </form>
     </div>
-  </div>
+    <div class="toast" role="status"></div>
+  </dialog>
 
-  <div class="modal-backdrop hidden" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <dialog class="modal-backdrop" id="goalModal" aria-labelledby="modalTitle">
     <div class="modal pixel-panel goal-modal">
       <div class="modal-head"><div><span class="eyebrow">CONSTRUTOR DE MISSÕES</span><h2 id="modalTitle">NOVA MISSÃO</h2></div><button class="close-button" data-close="goalModal" aria-label="Fechar">×</button></div>
       <form id="goalForm">
         <input type="hidden" name="id">
         <div class="form-grid">
-          <label class="wide">Nome da missão<input name="title" required maxlength="90" placeholder="Ex.: Ler 12 livros durante o ano"></label>
+          <label class="wide">Nome da missão<input name="title" required maxlength="90" autofocus placeholder="Ex.: Ler 12 livros durante o ano"></label>
           <label>Classe<select name="category" id="goalCategory" required></select></label>
           <label>Tipo de meta<select name="type" id="goalType" required></select></label>
           <div id="dynamicFields" class="dynamic-fields wide"></div>
@@ -178,20 +182,21 @@
         <div class="modal-actions"><button type="button" class="button secondary" data-close="goalModal">CANCELAR</button><button class="button primary" type="submit">✓ SALVAR MISSÃO</button></div>
       </form>
     </div>
-  </div>
+    <div class="toast" role="status"></div>
+  </dialog>
 
-  <div class="modal-backdrop hidden" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+  <dialog class="modal-backdrop" id="updateModal" aria-labelledby="updateTitle">
     <div class="modal pixel-panel small-modal">
       <div class="modal-head"><div><span class="eyebrow">REGISTRO DE EVOLUÇÃO</span><h2 id="updateTitle">ATUALIZAR MISSÃO</h2></div><button class="close-button" data-close="updateModal" aria-label="Fechar">×</button></div>
       <form id="updateForm"><input type="hidden" name="id"><div id="updateFields"></div><label>Comentário (opcional)<textarea name="comment" rows="2" placeholder="O que avançou desde a última atualização?"></textarea></label><div class="modal-actions"><button type="button" class="button secondary" data-close="updateModal">CANCELAR</button><button class="button primary" type="submit">SALVAR PROGRESSO</button></div></form>
     </div>
-  </div>
+    <div class="toast" role="status"></div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="assets/characters/catalog.js"></script>
-  <script src="lpc-asset-store.js"></script>
-  <script src="lpc-universal.js"></script>
-  <script src="avatar-renderer.js"></script>
-  <script src="app.js"></script>
+  <script src="lpc-asset-store.js" defer></script>
+  <script src="lpc-universal.js" defer></script>
+  <script src="avatar-renderer.js" defer></script>
+  <script src="app.js" type="module"></script>
 </body>
 </html>

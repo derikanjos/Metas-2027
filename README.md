@@ -1,11 +1,15 @@
 # Master-Prime 2027 — protótipo web
 
 ## Como executar
-1. Clone este repositório ou extraia o ZIP baixado.
-2. No Windows, instale Node.js 22.19 ou superior e Python 3.
-3. Execute `PREPARAR-EDITOR-LPC.bat` uma vez para instalar as dependências e compilar o catálogo.
-4. Execute `INICIAR-MASTER-PRIME.bat` e acesse `http://localhost:8000`.
-5. Crie um usuário na tela de cadastro e comece a adicionar missões.
+1. Extraia o projeto completo e instale Python 3.
+2. Execute `INICIAR-MASTER-PRIME.bat` e acesse `http://localhost:8000`.
+3. Na tela **CRIAR CONTA**, cadastre um usuário local; os dados ficam neste navegador.
+
+Os dados locais são separados por endereço. Se você já tinha uma conta usando `file://`, ela não será exibida automaticamente em `http://localhost:8000`; nesse endereço, cadastre uma nova conta.
+
+O cadastro, as metas e o editor LPC já compilado funcionam sem Node.js. Para recompilar o editor, instale uma versão do Node suportada pelo upstream e execute `PREPARAR-EDITOR-LPC.bat`. Se `lpc-generator/` não veio no ZIP, restaure essa pasta antes de preparar o editor.
+
+O editor LPC usa os arquivos compilados em `lpc-generator/dist/` e deve ser aberto por HTTP (`http://localhost:8000`), não diretamente por `file://`. A pasta `assets/characters/` e os arquivos em `src/` são recursos legados opcionais, não necessários para carregar os componentes LPC. Versões do Node suportadas pelo upstream: 22.19+, 24.x ou 26+.
 
 ## Arquivos
 - `index.html`: estrutura das telas e janelas modais.
@@ -14,12 +18,8 @@
 - `app.js`: navegação, cadastro/login local, metas, progresso, XP e persistência.
 - `avatar-renderer.js`: renderiza os personagens LPC nas prévias do editor e do dashboard.
 - `lpc-universal.js`: carrega o catálogo local, mostra miniaturas e compõe camadas LPC no canvas.
-- `assets/characters/catalog.js`: catálogo de itens, categorias, posicionamento, raridade e desbloqueios.
-- `assets/characters/`: miniaturas e camadas PNG transparentes, renderizadas sem suavização.
-- `tools/build-character-assets.ps1`: gerador reproduzível dos PNGs individuais e do catálogo.
-- `src/world-background.svg`: cenário pixel-art global, inspirado na paleta da referência sem reproduzir os textos e controles da montagem.
-- `src/Folha de sprites RPG em pixel art.png`: arte-base dos modelos completos masculino e feminino.
-- `src/Folha de Personalização Pixel Art.png`: fonte usada pelo gerador para criar os PNGs individuais; o renderizador não recorta esta folha em tempo de execução.
+- `lpc-generator/`: fonte Universal LPC, spritesheets, créditos e módulos compilados usados pelo editor.
+- `lpc-generator/CREDITS.csv` e `lpc-generator/LICENSE`: créditos e licença preservados do projeto upstream.
 
 ## Tipos de metas contemplados
 - **Concluir até uma data:** projeto, curso, certificação, entrega ou marco.
